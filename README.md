@@ -35,13 +35,13 @@ python -m petra_api.db.bootstrap_admin
 
 - `app/dashboard/` — dashboard shell dan route portal.
 - `components/DashboardShell.tsx` — shell template dan navigasi global.
-- `components/dashboard/` — halaman portal, katalog aplikasi, profil, bantuan.
+- `components/dashboard/` — halaman portal, katalog aplikasi, administrasi role, dan bantuan.
 - `components/dashboard/RoleManagementPage.tsx` — modul admin untuk membuat role, mengubah detail, dan mengatur role pengguna.
 - `components/icp/` — navigasi dalam modul ICP, chart, form, dan tabel analitik.
 - `components/ui/` dan `components/common/` — komponen reusable dari template.
 - `app/api/auth/` — proxy login, sesi, dan logout.
 - `app/api/backend/` — proxy backend dengan bearer token dari cookie server.
-- `lib/navigation.ts` — menu utama portal: Dashboard, Aplikasi, Profil, Bantuan.
+- `lib/navigation.ts` — menu utama portal: Dashboard, Aplikasi, Pengelolaan, Bantuan.
 
 Menu modul ICP: Home, Exploratory Data Analysis, Statistical Forecasting,
 Supervised Learning, Unsupervised Learning, dan Deep Learning.

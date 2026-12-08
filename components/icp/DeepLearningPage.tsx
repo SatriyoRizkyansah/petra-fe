@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -38,26 +38,40 @@ export default function DeepLearningPage() {
   const [units, setUnits] = useState(32);
   const [horizon, setHorizon] = useState(6);
   const [result, setResult] = useState<DeepResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const requestId = useRef(0);
 
-  async function calculate() {
+  const calculate = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setBusy(true);
     setError("");
+    setResult(null);
     try {
-      setResult(await postIcp<DeepResult>("forecast/deep-learning", {
+      const response = await postIcp<DeepResult>("forecast/deep-learning", {
         window_size: windowSize,
         test_size: testSize,
         epochs,
         units,
         horizon,
-      }));
+      });
+      if (currentRequest === requestId.current) setResult(response);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Gagal menghitung model deep learning.");
+      if (currentRequest === requestId.current) {
+        setError(reason instanceof Error ? reason.message : "Gagal menghitung model deep learning.");
+      }
     } finally {
-      setBusy(false);
+      if (currentRequest === requestId.current) setBusy(false);
     }
-  }
+  }, [windowSize, testSize, epochs, units, horizon]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void calculate(), 250);
+    return () => {
+      window.clearTimeout(timer);
+      requestId.current += 1;
+    };
+  }, [calculate]);
 
   const chartData: Array<{ date: string; history?: number; actual?: number; predicted?: number; forecast?: number }> = result?.history.map((point) => {
     const validation = result.validation.find((item) => item.date === point.date);
@@ -73,7 +87,7 @@ export default function DeepLearningPage() {
     <div className="space-y-6">
       <PageHeader title="Deep Learning" description="Prediksi deret waktu ICP menggunakan jaringan LSTM dengan validasi berurutan." className="dashboard-page-header" />
       <Card>
-        <CardHeader><CardTitle>Parameter LSTM</CardTitle><p className="text-sm text-muted-foreground">Waktu pelatihan mengikuti jumlah epoch dan dapat berlangsung lebih lama.</p></CardHeader>
+        <CardHeader><CardTitle>Parameter LSTM</CardTitle><p className="text-sm text-muted-foreground">Model otomatis dilatih saat halaman dibuka dan parameter diubah. Pelatihan dapat membutuhkan waktu.</p></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <label className="space-y-1.5 text-sm font-medium">Window
             <Input type="number" min={3} max={12} value={windowSize} onChange={(event) => setWindowSize(Number(event.target.value))} />

@@ -12,7 +12,6 @@ import {
   ApplicationCatalog,
   HelpPage,
   PortalDashboard,
-  ProfilePage,
 } from "@/components/dashboard/PortalPages";
 import { getCurrentUser } from "@/lib/server-auth";
 
@@ -22,18 +21,20 @@ type DashboardPageProps = {
 
 export default async function DashboardPage({ params }: DashboardPageProps) {
   const path = params.slug?.length ? "/dashboard/" + params.slug.join("/") : "/dashboard";
-  if (path === "/dashboard" || path === "/dashboard/profil") {
+  if (path === "/dashboard") {
     const user = await getCurrentUser();
     if (!user) redirect("/login");
-    return path === "/dashboard" ? <PortalDashboard user={user} /> : <ProfilePage user={user} />;
+    return <PortalDashboard user={user} />;
   }
 
-  if (path === "/dashboard/aplikasi" || path === "/dashboard/aplikasi/manajemen-role") {
+  if (path === "/dashboard/aplikasi") return <ApplicationCatalog />;
+  if (path === "/dashboard/aplikasi/manajemen-role") redirect("/dashboard/manajemen-role");
+
+  if (path === "/dashboard/manajemen-role" || path === "/dashboard/manajemen-role/pengguna") {
     const user = await getCurrentUser();
     if (!user) redirect("/login");
-    if (path === "/dashboard/aplikasi") return <ApplicationCatalog user={user} />;
     if (!user.roles.some((role) => role.code === "admin")) redirect("/dashboard");
-    return <RoleManagementPage />;
+    return <RoleManagementPage view={path.endsWith("/pengguna") ? "users" : "roles"} />;
   }
   if (path === "/dashboard/bantuan") return <HelpPage />;
 

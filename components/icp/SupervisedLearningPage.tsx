@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -37,30 +37,44 @@ export default function SupervisedLearningPage() {
   const [nLags, setNLags] = useState(6);
   const [testSize, setTestSize] = useState(6);
   const [result, setResult] = useState<SupervisedResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const requestId = useRef(0);
 
-  async function calculate() {
+  const calculate = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setBusy(true);
     setError("");
+    setResult(null);
     try {
-      setResult(await postIcp<SupervisedResult>("forecast/supervised", {
+      const response = await postIcp<SupervisedResult>("forecast/supervised", {
         model_name: model,
         n_lags: nLags,
         test_size: testSize,
-      }));
+      });
+      if (currentRequest === requestId.current) setResult(response);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Gagal menjalankan model.");
+      if (currentRequest === requestId.current) {
+        setError(reason instanceof Error ? reason.message : "Gagal menjalankan model.");
+      }
     } finally {
-      setBusy(false);
+      if (currentRequest === requestId.current) setBusy(false);
     }
-  }
+  }, [model, nLags, testSize]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void calculate(), 250);
+    return () => {
+      window.clearTimeout(timer);
+      requestId.current += 1;
+    };
+  }, [calculate]);
 
   return (
     <div className="space-y-6">
       <PageHeader title="Supervised Learning" description="Latih model dengan fitur historis ICP dan Dated Brent untuk memprediksi harga bulan berikutnya." className="dashboard-page-header" />
       <Card>
-        <CardHeader><CardTitle>Parameter Model</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Parameter Model</CardTitle><p className="text-sm text-muted-foreground">Hasil dihitung otomatis saat halaman dibuka dan diperbarui ketika parameter diubah.</p></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <label className="space-y-1.5 text-sm font-medium">Algoritma
             <select className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={model} onChange={(event) => setModel(event.target.value)}>

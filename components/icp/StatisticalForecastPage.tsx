@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -40,24 +40,38 @@ export default function StatisticalForecastPage() {
   const [horizon, setHorizon] = useState(6);
   const [testSize, setTestSize] = useState(6);
   const [result, setResult] = useState<StatisticalResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const requestId = useRef(0);
 
-  async function calculate() {
+  const calculate = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setBusy(true);
     setError("");
+    setResult(null);
     try {
-      setResult(await postIcp<StatisticalResult>("forecast/statistical", {
+      const response = await postIcp<StatisticalResult>("forecast/statistical", {
         method,
         horizon,
         test_size: testSize,
-      }));
+      });
+      if (currentRequest === requestId.current) setResult(response);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Gagal menghitung prediksi.");
+      if (currentRequest === requestId.current) {
+        setError(reason instanceof Error ? reason.message : "Gagal menghitung prediksi.");
+      }
     } finally {
-      setBusy(false);
+      if (currentRequest === requestId.current) setBusy(false);
     }
-  }
+  }, [method, horizon, testSize]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void calculate(), 250);
+    return () => {
+      window.clearTimeout(timer);
+      requestId.current += 1;
+    };
+  }, [calculate]);
 
   const chartData: Array<{ date: string; history?: number; actual?: number; predicted?: number; forecast?: number }> = result?.history.map((point) => {
     const validation = result.validation.find((item) => item.date === point.date);
@@ -84,7 +98,7 @@ export default function StatisticalForecastPage() {
     <div className="space-y-6">
       <PageHeader title="Statistical Forecasting" description="Bandingkan metode statistik untuk memvalidasi dan memproyeksikan harga ICP." className="dashboard-page-header" />
       <Card>
-        <CardHeader><CardTitle>Parameter Prediksi</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Parameter Prediksi</CardTitle><p className="text-sm text-muted-foreground">Hasil dihitung otomatis saat halaman dibuka dan diperbarui ketika parameter diubah.</p></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <label className="space-y-1.5 text-sm font-medium">Metode
             <select className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={method} onChange={(event) => setMethod(event.target.value)}>

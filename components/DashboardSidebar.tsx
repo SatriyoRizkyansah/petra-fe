@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppWindow, CircleHelp, Gauge, PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
+import { AppWindow, CircleHelp, Gauge, PanelLeftClose, PanelLeftOpen, ShieldCheck, UsersRound } from "lucide-react";
 import type { NavigationIcon, NavigationSection } from "@/lib/navigation";
 
 const navigationIcons = {
   gauge: Gauge,
   appWindow: AppWindow,
-  userRound: UserRound,
   circleHelp: CircleHelp,
+  shieldCheck: ShieldCheck,
+  usersRound: UsersRound,
 } satisfies Record<NavigationIcon, typeof Gauge>;
 
 type DashboardSidebarProps = {
@@ -23,6 +24,10 @@ type DashboardSidebarProps = {
 export default function DashboardSidebar({ sections, collapsed, open, query, onToggle }: DashboardSidebarProps) {
   const pathname = usePathname();
   const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
+  const allItems = sections.flatMap((section) => section.items);
+  const activeItem = allItems
+    .filter((item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)))
+    .sort((left, right) => right.href.length - left.href.length)[0];
   const visibleSections = sections
     .map((section) => ({
       ...section,
@@ -42,7 +47,7 @@ export default function DashboardSidebar({ sections, collapsed, open, query, onT
                 <p className="dashboard-sidebar-title">{section.title}</p>
                 <ul className="dashboard-nav">
                   {section.items.map(({ href, label, icon }) => {
-                    const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+                    const active = activeItem?.href === href;
                     const Icon = navigationIcons[icon];
                     return (
                       <li key={href}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, Search, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Search } from "lucide-react";
 import Logo from "./Logo";
 import type { AuthUser } from "@/lib/auth-types";
 
@@ -79,11 +79,8 @@ export default function DashboardTopbar({ appName, appDescription, query, onQuer
               <strong>{currentUser.full_name}</strong>
               <span>{currentUser.email}</span>
             </div>
-            <Link href="/dashboard/profil" role="menuitem" onClick={() => setProfileOpen(false)}>
-              <UserRound size={17} aria-hidden="true" /> Profil Saya
-            </Link>
             <a href="/api/auth/logout" role="menuitem">
-              <UserRound size={17} aria-hidden="true" /> Keluar
+              <LogOut size={17} aria-hidden="true" /> Keluar
             </a>
           </div>
         ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CartesianGrid,
   Scatter,
@@ -44,26 +44,40 @@ export default function UnsupervisedLearningPage() {
   const [k, setK] = useState(3);
   const [contamination, setContamination] = useState(0.08);
   const [result, setResult] = useState<UnsupervisedResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const requestId = useRef(0);
 
-  async function calculate() {
+  const calculate = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setBusy(true);
     setError("");
+    setResult(null);
     try {
-      setResult(await postIcp<UnsupervisedResult>("analysis/unsupervised", { k, contamination }));
+      const response = await postIcp<UnsupervisedResult>("analysis/unsupervised", { k, contamination });
+      if (currentRequest === requestId.current) setResult(response);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Gagal menjalankan analisis." );
+      if (currentRequest === requestId.current) {
+        setError(reason instanceof Error ? reason.message : "Gagal menjalankan analisis.");
+      }
     } finally {
-      setBusy(false);
+      if (currentRequest === requestId.current) setBusy(false);
     }
-  }
+  }, [k, contamination]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void calculate(), 250);
+    return () => {
+      window.clearTimeout(timer);
+      requestId.current += 1;
+    };
+  }, [calculate]);
 
   return (
     <div className="space-y-6">
       <PageHeader title="Unsupervised Learning" description="Kelompokkan pola bulanan ICP dengan K-Means dan identifikasi anomali harga." className="dashboard-page-header" />
       <Card>
-        <CardHeader><CardTitle>Parameter Analisis</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Parameter Analisis</CardTitle><p className="text-sm text-muted-foreground">Analisis otomatis berjalan saat halaman dibuka dan parameter diubah.</p></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-1.5 text-sm font-medium">Jumlah cluster (K)
             <Input type="number" min={2} max={6} value={k} onChange={(event) => setK(Number(event.target.value))} />
