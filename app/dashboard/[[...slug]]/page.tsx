@@ -7,6 +7,7 @@ import IcpOverviewPage from "@/components/icp/IcpOverviewPage";
 import StatisticalForecastPage from "@/components/icp/StatisticalForecastPage";
 import SupervisedLearningPage from "@/components/icp/SupervisedLearningPage";
 import UnsupervisedLearningPage from "@/components/icp/UnsupervisedLearningPage";
+import RoleManagementPage from "@/components/dashboard/RoleManagementPage";
 import {
   ApplicationCatalog,
   HelpPage,
@@ -27,7 +28,13 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     return path === "/dashboard" ? <PortalDashboard user={user} /> : <ProfilePage user={user} />;
   }
 
-  if (path === "/dashboard/aplikasi") return <ApplicationCatalog />;
+  if (path === "/dashboard/aplikasi" || path === "/dashboard/aplikasi/manajemen-role") {
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+    if (path === "/dashboard/aplikasi") return <ApplicationCatalog user={user} />;
+    if (!user.roles.some((role) => role.code === "admin")) redirect("/dashboard");
+    return <RoleManagementPage />;
+  }
   if (path === "/dashboard/bantuan") return <HelpPage />;
 
   const modulePages: Record<string, ReactNode> = {

@@ -36,7 +36,8 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
   );
 }
 
-export function ApplicationCatalog() {
+export function ApplicationCatalog({ user }: { user: AuthUser }) {
+  const isAdmin = user.roles.some((role) => role.code === "admin");
   return (
     <section className="dashboard-page space-y-6">
       <PageHeader title="Aplikasi" description="Pilih modul yang ingin digunakan." className="dashboard-page-header" />
@@ -48,6 +49,13 @@ export function ApplicationCatalog() {
           </CardHeader>
           <CardContent className="mt-auto"><Link href="/dashboard/aplikasi/icp" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Buka modul <ArrowRight size={16} /></Link></CardContent>
         </Card>
+        {isAdmin ? <Card className="flex flex-col">
+          <CardHeader className="flex-row items-center gap-3">
+            <span className="flex size-11 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><ShieldCheck size={22} /></span>
+            <div><CardTitle>Manajemen Role</CardTitle><p className="mt-1 text-sm text-muted-foreground">Kelola role akses dan penugasannya kepada pengguna.</p></div>
+          </CardHeader>
+          <CardContent className="mt-auto"><Link href="/dashboard/aplikasi/manajemen-role" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Kelola role <ArrowRight size={16} /></Link></CardContent>
+        </Card> : null}
       </div>
     </section>
   );
