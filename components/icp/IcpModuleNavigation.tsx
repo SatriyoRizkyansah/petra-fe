@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Brain, Home, Network, Search, Sparkles, TrendingUp } from "lucide-react";
+import { BarChart3, Brain, Database, Home, Network, Search, Sparkles, TrendingUp } from "lucide-react";
 
 export const icpPages = [
   { id: "overview", href: "/dashboard/aplikasi/icp", label: "Home", icon: Home },
@@ -38,8 +38,19 @@ export const icpPages = [
   },
 ] as const;
 
-export default function IcpModuleNavigation() {
+export default function IcpModuleNavigation({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
+  const pages = isAdmin
+    ? [
+        ...icpPages,
+        {
+          id: "data-management",
+          href: "/dashboard/aplikasi/icp/data",
+          label: "Data ICP",
+          icon: Database,
+        },
+      ]
+    : icpPages;
   return (
     <div className="rounded-2xl border border-border/70 bg-background/90 p-2 shadow-sm backdrop-blur-sm">
       <div className="flex items-center justify-between gap-3 px-2 pb-2">
@@ -47,10 +58,10 @@ export default function IcpModuleNavigation() {
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/5 text-primary"><BarChart3 size={17} aria-hidden="true" /></span>
           <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[0.12em] text-foreground">ICP Workspace</p><p className="text-[11px] text-muted-foreground">Navigasi modul analitik</p></div>
         </div>
-        <span className="hidden shrink-0 rounded-full bg-muted/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:inline-flex">{icpPages.length} modul</span>
+        <span className="hidden shrink-0 rounded-full bg-muted/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:inline-flex">{pages.length} menu</span>
       </div>
       <nav aria-label="Menu modul ICP" className="flex flex-wrap gap-1.5 rounded-xl bg-muted/40 p-1">
-        {icpPages.map((page) => {
+        {pages.map((page) => {
           const active = pathname === page.href;
           const Icon = page.icon;
           return (

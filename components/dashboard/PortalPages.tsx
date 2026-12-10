@@ -243,7 +243,7 @@ export function HelpPage() {
       <Card>
         <CardHeader className="flex-row items-center gap-3"><CircleHelp size={22} className="text-primary" /><CardTitle>Memulai</CardTitle></CardHeader>
         <CardContent className="space-y-4 text-sm text-muted-foreground">
-          <p>Buka menu <strong className="text-foreground">Aplikasi</strong>, lalu pilih <strong className="text-foreground">ICP</strong>. Di dalam modul ICP, pilih Home, Exploratory Data Analysis, Statistical Forecasting, Supervised Learning, Unsupervised Learning, atau Deep Learning.</p>
+          <p>Buka menu <strong className="text-foreground">Aplikasi</strong>, lalu pilih <strong className="text-foreground">ICP</strong>. Di dalam modul ICP, pilih halaman analisis dari navigasi modul. Administrator juga dapat membuka menu <strong className="text-foreground">Data ICP</strong> dari navigasi yang sama untuk mengelola dataset.</p>
           <p>Analisis prediksi dijalankan saat tombol Jalankan ditekan. Hasil dan metrik yang ditampilkan dihitung dari data historis ICP di backend.</p>
           <p>Untuk kendala akses akun, hubungi administrator portal.</p>
         </CardContent>

@@ -8,6 +8,7 @@ import StatisticalForecastPage from "@/components/icp/StatisticalForecastPage";
 import SupervisedLearningPage from "@/components/icp/SupervisedLearningPage";
 import UnsupervisedLearningPage from "@/components/icp/UnsupervisedLearningPage";
 import RoleManagementPage from "@/components/dashboard/RoleManagementPage";
+import IcpDataManagementPage from "@/components/dashboard/IcpDataManagementPage";
 import {
   ApplicationCatalog,
   HelpPage,
@@ -36,6 +37,15 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     if (!user.roles.some((role) => role.code === "admin")) redirect("/dashboard");
     return <RoleManagementPage view={path.endsWith("/pengguna") ? "users" : "roles"} />;
   }
+  if (path === "/dashboard/manajemen-data-icp") {
+    redirect("/dashboard/aplikasi/icp/data");
+  }
+  if (path === "/dashboard/aplikasi/icp/data") {
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+    if (!user.roles.some((role) => role.code === "admin")) redirect("/dashboard");
+    return <IcpModulePage isAdmin><IcpDataManagementPage /></IcpModulePage>;
+  }
   if (path === "/dashboard/bantuan") return <HelpPage />;
 
   const modulePages: Record<string, ReactNode> = {
@@ -48,6 +58,11 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
   };
   const moduleContent = modulePages[path];
   if (!moduleContent) notFound();
-
-  return <IcpModulePage>{moduleContent}</IcpModulePage>;
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return (
+    <IcpModulePage isAdmin={user.roles.some((role) => role.code === "admin")}>
+      {moduleContent}
+    </IcpModulePage>
+  );
 }

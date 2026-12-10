@@ -177,7 +177,7 @@ export default function EdaPage() {
                 <YAxis tickLine={false} axisLine={false} width={58} />
                 <Tooltip content={<ChartTooltipContent valueFormatter={(value) => formatPrice(Number(value))} />} />
                 {selected.map((key) => (
-                  <Line key={key} type="monotone" dataKey={key} stroke={variableColors[key]} strokeWidth={2} dot={false} />
+                  <Line key={key} type="monotone" dataKey={key} stroke={variableColors[key] ?? chartColors.icp} strokeWidth={2} dot={false} />
                 ))}
               </LineChart>
             </ChartContainer>
