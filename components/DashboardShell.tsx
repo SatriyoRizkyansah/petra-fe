@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CheckCircle2, X } from "lucide-react";
 import type { NavigationSection } from "@/lib/navigation";
 import type { AuthUser } from "@/lib/auth-types";
+import { APP_NAME, APP_TAGLINE } from "@/lib/branding";
 import DashboardSidebar from "./DashboardSidebar";
 import DashboardTopbar from "./DashboardTopbar";
 
@@ -19,8 +20,8 @@ type DashboardShellProps = {
 export default function DashboardShell({
   children,
   sections,
-  appName = "LEMIGAS",
-  appDescription = "Super Apps",
+  appName = APP_NAME,
+  appDescription = APP_TAGLINE,
   currentUser,
 }: DashboardShellProps) {
   const pathname = usePathname();
@@ -62,7 +63,7 @@ export default function DashboardShell({
           <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">Login berhasil</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">Selamat datang di dashboard PETRA.</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">Selamat datang di dashboard LATISHA.</p>
           </div>
           <button
             type="button"

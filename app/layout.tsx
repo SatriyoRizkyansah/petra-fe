@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
+import { APP_NAME, APP_TAGLINE } from "@/lib/branding";
 
 export const metadata: Metadata = {
   title: {
-    default: "LEMIGAS Super Apps",
-    template: "%s | LEMIGAS Super Apps",
+    default: APP_NAME,
+    template: `%s | ${APP_NAME}`,
   },
-  description: "Portal aplikasi dan analitik energi LEMIGAS.",
+  description: APP_TAGLINE,
 };
 
 export const viewport: Viewport = {

@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DataTableFilters, type TableFilter as ReusableTableFilter } from "@/components/table/DataTableFilters";
 import { DataTableToolbar } from "@/components/table/DataTableToolbar";
+import { TablePagination, type TablePageSize } from "@/components/table/TablePagination";
 import { EmptyData } from "@/components/loading/EmptyData";
 
 type Column<T> = {
@@ -78,7 +76,7 @@ export function DataTable<T>({
   pagination,
 }: DataTableProps<T>) {
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(initialPageSize);
+  const [rowsPerPage, setRowsPerPage] = useState<TablePageSize>(initialPageSize);
   const [localSearch, setLocalSearch] = useState("");
   const legacyFilter: TableFilter<T>[] = filterField && filterOptions.length ? [{ field: filterField, label: filterLabel, options: filterOptions }] : [];
   const activeFilters = filters.length ? filters : legacyFilter;
@@ -113,9 +111,21 @@ export function DataTable<T>({
         );
     });
   }, [activeSearch, activeFilters, columns, filterValues, remoteSearch, remotePagination, rows]);
-  const pageCount = Math.max(1, pagination?.totalPages ?? Math.ceil(filteredRows.length / rowsPerPage));
+  const effectivePageSize = pagination?.pageSize ?? rowsPerPage;
+  const pageCount = Math.max(
+    1,
+    pagination?.totalPages ?? (effectivePageSize === "all" ? 1 : Math.ceil(filteredRows.length / effectivePageSize)),
+  );
   const safePage = pagination ? Math.max(0, pagination.page - 1) : Math.min(page, pageCount - 1);
-  const pageRows = useMemo(() => (pagination ? filteredRows : filteredRows.slice(safePage * rowsPerPage, (safePage + 1) * rowsPerPage)), [filteredRows, pagination, safePage, rowsPerPage]);
+  const pageRows = useMemo(() => {
+    if (pagination || rowsPerPage === "all") return filteredRows;
+    return filteredRows.slice(safePage * rowsPerPage, (safePage + 1) * rowsPerPage);
+  }, [filteredRows, pagination, safePage, rowsPerPage]);
+  const pageOffset = pagination
+    ? safePage * pagination.pageSize
+    : rowsPerPage === "all"
+      ? 0
+      : safePage * rowsPerPage;
   const rowGroups = useMemo(() => {
     if (!groupBy) return [{ key: "__all", rows: pageRows }];
     const grouped = new Map<string, T[]>();
@@ -126,8 +136,6 @@ export function DataTable<T>({
     return grouped.size ? Array.from(grouped, ([key, groupedRows]) => ({ key, rows: groupedRows })) : [{ key: "__empty", rows: [] as T[] }];
   }, [groupBy, pageRows]);
   const totalRows = pagination?.total ?? filteredRows.length;
-  const startItem = totalRows ? safePage * (pagination?.pageSize ?? rowsPerPage) + 1 : 0;
-  const endItem = Math.min(safePage * (pagination?.pageSize ?? rowsPerPage) + pageRows.length, totalRows);
 
   function updateSearch(value: string) {
     setLocalSearch(value);
@@ -175,10 +183,10 @@ export function DataTable<T>({
                 <TableBody>
                   {group.rows.length ? (
                     group.rows.map((row, index) => (
-                      <TableRow key={rowKey(row, safePage * rowsPerPage + index)}>
+                      <TableRow key={rowKey(row, pageOffset + index)}>
                         {columns.map((column) => (
                           <TableCell className={column.className} key={column.key}>
-                            {column.render(row, safePage * rowsPerPage + index)}
+                            {column.render(row, pageOffset + index)}
                           </TableCell>
                         ))}
                       </TableRow>
@@ -195,50 +203,28 @@ export function DataTable<T>({
             </div>
           </div>
         ))}
-        {!hidePagination && (
-          <div className={`flex flex-col gap-3 border-border bg-muted/20 px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between ${groupBy ? "rounded-xl border" : "border-t"}`}>
-            <div className="flex items-center gap-2">
-              <span>Baris per halaman</span>
-              <Select value={String(pagination?.pageSize ?? rowsPerPage)} onValueChange={(value) => value && (pagination ? pagination.onPageSizeChange(Number(value)) : setRowsPerPage(Number(value)))}>
-                <SelectTrigger size="sm" aria-label="Jumlah baris per halaman" className="w-[4.5rem] bg-background">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[...new Set([...rowsPerPageOptions, rowsPerPage])]
-                    .sort((a, b) => a - b)
-                    .map((size) => (
-                      <SelectItem key={size} value={String(size)}>
-                        {size}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <span>
-                {startItem}–{endItem} dari {totalRows}
-              </span>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon-sm" type="button" disabled={safePage === 0} onClick={() => (pagination ? pagination.onPageChange(safePage) : setPage((value) => Math.max(0, value - 1)))} aria-label="Halaman sebelumnya">
-                  <ChevronLeft size={16} aria-hidden="true" />
-                </Button>
-                <span className="min-w-11 text-center" aria-live="polite">
-                  {safePage + 1} / {pageCount}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  type="button"
-                  disabled={safePage + 1 >= pageCount}
-                  onClick={() => (pagination ? pagination.onPageChange(safePage + 2) : setPage((value) => Math.min(pageCount - 1, value + 1)))}
-                  aria-label="Halaman berikutnya"
-                >
-                  <ChevronRight size={16} aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+        {!hidePagination ? (
+          <TablePagination
+            page={safePage + 1}
+            pageSize={pagination?.pageSize ?? rowsPerPage}
+            totalItems={totalRows}
+            totalPages={pageCount}
+            pageSizeOptions={[...new Set([...rowsPerPageOptions, ...(typeof rowsPerPage === "number" ? [rowsPerPage] : [])])]}
+            allowAll={!pagination}
+            onPageChange={(nextPage) => {
+              if (pagination) pagination.onPageChange(nextPage);
+              else setPage(nextPage - 1);
+            }}
+            onPageSizeChange={(nextSize) => {
+              if (pagination) {
+                if (typeof nextSize === "number") pagination.onPageSizeChange(nextSize);
+              } else {
+                setRowsPerPage(nextSize);
+                setPage(0);
+              }
+            }}
+          />
+        ) : null}
       </div>
     </section>
   );

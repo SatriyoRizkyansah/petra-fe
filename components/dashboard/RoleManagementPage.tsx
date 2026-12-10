@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TablePagination, type TablePageSize } from "@/components/table/TablePagination";
 
 type Role = { id: string; code: string; name: string; description: string };
 type User = {
@@ -83,6 +84,10 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [userSearch, setUserSearch] = useState("");
+  const [rolePage, setRolePage] = useState(1);
+  const [rolePageSize, setRolePageSize] = useState<TablePageSize>(10);
+  const [userPage, setUserPage] = useState(1);
+  const [userPageSize, setUserPageSize] = useState<TablePageSize>(10);
   const [newCode, setNewCode] = useState("");
   const [newName, setNewName] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -206,6 +211,16 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
     if (!query) return users;
     return users.filter((user) => `${user.full_name} ${user.email}`.toLocaleLowerCase("id-ID").includes(query));
   }, [users, userSearch]);
+  const rolePageCount = Math.max(1, rolePageSize === "all" ? 1 : Math.ceil(roles.length / rolePageSize));
+  const currentRolePage = Math.min(rolePage, rolePageCount);
+  const visibleRoles = rolePageSize === "all"
+    ? roles
+    : roles.slice((currentRolePage - 1) * rolePageSize, currentRolePage * rolePageSize);
+  const userPageCount = Math.max(1, userPageSize === "all" ? 1 : Math.ceil(filteredUsers.length / userPageSize));
+  const currentUserPage = Math.min(userPage, userPageCount);
+  const visibleUsers = userPageSize === "all"
+    ? filteredUsers
+    : filteredUsers.slice((currentUserPage - 1) * userPageSize, currentUserPage * userPageSize);
 
   return (
     <section className="dashboard-page space-y-5">
@@ -260,6 +275,8 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
           </CardHeader>
           <CardContent className="px-5 pb-5">
             {loading ? <div className="py-12 text-center text-sm text-muted-foreground">Memuat daftar role...</div> : roles.length ? (
+              <>
+              <div className="overflow-x-auto">
               <Table className="min-w-[720px]">
                 <TableHeader><TableRow>
                   <TableHead className="w-[230px] normal-case tracking-normal text-muted-foreground">Role</TableHead>
@@ -268,7 +285,7 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
                   <TableHead className="w-[160px] text-right normal-case tracking-normal text-muted-foreground">Aksi</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
-                  {roles.map((role) => {
+                  {visibleRoles.map((role) => {
                     const assignedUsers = roleUserCount(role.code);
                     return <TableRow key={role.id}>
                       <TableCell>
@@ -287,6 +304,15 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
                   })}
                 </TableBody>
               </Table>
+              </div>
+              <TablePagination
+                page={currentRolePage}
+                pageSize={rolePageSize}
+                totalItems={roles.length}
+                onPageChange={setRolePage}
+                onPageSizeChange={(value) => { setRolePageSize(value); setRolePage(1); }}
+              />
+              </>
             ) : <div className="rounded-xl border border-dashed border-border px-4 py-12 text-center"><KeyRound className="mx-auto size-8 text-muted-foreground/60" /><p className="mt-3 text-sm font-semibold text-foreground">Belum ada role</p><p className="mt-1 text-sm text-muted-foreground">Tambahkan role pertama menggunakan form di atas.</p></div>}
           </CardContent>
         </Card>
@@ -299,10 +325,12 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
         <Card className="overflow-hidden border-border/70 shadow-sm">
           <CardHeader className="flex flex-col gap-3 border-b border-border/70 bg-muted/20 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div><CardTitle className="text-base">Pengguna dan akses</CardTitle><p className="mt-1 text-sm text-muted-foreground">Setiap pengguna harus memiliki minimal satu role.</p></div>
-            <label className="relative block w-full sm:max-w-xs"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><Input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Cari nama atau email" className="pl-9" aria-label="Cari pengguna" /></label>
+            <label className="relative block w-full sm:max-w-xs"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" /><Input value={userSearch} onChange={(event) => { setUserSearch(event.target.value); setUserPage(1); }} placeholder="Cari nama atau email" className="pl-9" aria-label="Cari pengguna" /></label>
           </CardHeader>
           <CardContent className="px-5 pb-5">
             {loading ? <div className="py-12 text-center text-sm text-muted-foreground">Memuat pengguna...</div> : filteredUsers.length ? (
+              <>
+              <div className="overflow-x-auto">
               <Table className="min-w-[720px]">
                 <TableHeader><TableRow>
                   <TableHead className="normal-case tracking-normal text-muted-foreground">Pengguna</TableHead>
@@ -311,7 +339,7 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
                   <TableHead className="w-[150px] text-right normal-case tracking-normal text-muted-foreground">Aksi</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
-                  {filteredUsers.map((user) => <TableRow key={user.id}>
+                  {visibleUsers.map((user) => <TableRow key={user.id}>
                     <TableCell><div className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-sm font-semibold text-foreground">{(user.full_name || user.email).charAt(0).toLocaleUpperCase("id-ID")}</span><div className="min-w-0"><p className="font-semibold text-foreground">{user.full_name}</p><p className="truncate text-xs text-muted-foreground">{user.email}</p></div></div></TableCell>
                     <TableCell><Badge variant={user.is_active ? "secondary" : "outline"} className="gap-1.5">{user.is_active ? <span className="size-1.5 rounded-full bg-emerald-500" /> : null}{user.is_active ? "Aktif" : "Nonaktif"}</Badge></TableCell>
                     <TableCell><div className="flex flex-wrap gap-1.5">{user.roles.map((role) => <Badge variant="outline" key={role.id}>{role.name}</Badge>)}</div></TableCell>
@@ -319,6 +347,15 @@ export default function RoleManagementPage({ view = "roles" }: RoleManagementPag
                   </TableRow>)}
                 </TableBody>
               </Table>
+              </div>
+              <TablePagination
+                page={currentUserPage}
+                pageSize={userPageSize}
+                totalItems={filteredUsers.length}
+                onPageChange={setUserPage}
+                onPageSizeChange={(value) => { setUserPageSize(value); setUserPage(1); }}
+              />
+              </>
             ) : <div className="rounded-xl border border-dashed border-border px-4 py-12 text-center"><UsersRound className="mx-auto size-8 text-muted-foreground/60" /><p className="mt-3 text-sm font-semibold text-foreground">Pengguna tidak ditemukan</p><p className="mt-1 text-sm text-muted-foreground">Coba kata pencarian yang berbeda.</p></div>}
           </CardContent>
         </Card>

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { TablePagination, type TablePageSize } from "@/components/table/TablePagination";
 import { DataTable, ErrorPanel, LoadingPanel, ChartCard, chartColors } from "./shared";
 import { fetchIcp, formatPrice } from "./api";
 
@@ -60,6 +61,21 @@ export default function EdaPage() {
   const [end, setEnd] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [correlationPage, setCorrelationPage] = useState(1);
+  const [correlationPageSize, setCorrelationPageSize] = useState<TablePageSize>(10);
+
+  const correlationRows = result?.correlations.matrix ?? [];
+  const correlationPageCount = Math.max(
+    1,
+    correlationPageSize === "all" ? 1 : Math.ceil(correlationRows.length / correlationPageSize),
+  );
+  const currentCorrelationPage = Math.min(correlationPage, correlationPageCount);
+  const visibleCorrelationRows = correlationPageSize === "all"
+    ? correlationRows
+    : correlationRows.slice(
+        (currentCorrelationPage - 1) * correlationPageSize,
+        currentCorrelationPage * correlationPageSize,
+      );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -205,9 +221,13 @@ export default function EdaPage() {
                     <tr><th className="p-2" />{result.correlations.labels.map((label) => <th key={label} className="p-2 font-medium">{label}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {result.correlations.matrix.map((row, rowIndex) => (
-                      <tr key={result.correlations.labels[rowIndex]}>
-                        <th className="p-2 text-left font-medium">{result.correlations.labels[rowIndex]}</th>
+                    {visibleCorrelationRows.map((row, rowIndex) => {
+                      const labelIndex = correlationPageSize === "all"
+                        ? rowIndex
+                        : (currentCorrelationPage - 1) * correlationPageSize + rowIndex;
+                      return (
+                      <tr key={result.correlations.labels[labelIndex]}>
+                        <th className="p-2 text-left font-medium">{result.correlations.labels[labelIndex]}</th>
                         {row.map((value, columnIndex) => (
                           <td
                             key={columnIndex}
@@ -223,10 +243,18 @@ export default function EdaPage() {
                           </td>
                         ))}
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                page={currentCorrelationPage}
+                pageSize={correlationPageSize}
+                totalItems={correlationRows.length}
+                onPageChange={setCorrelationPage}
+                onPageSizeChange={(value) => { setCorrelationPageSize(value); setCorrelationPage(1); }}
+              />
             </ChartCard>
           </div>
 

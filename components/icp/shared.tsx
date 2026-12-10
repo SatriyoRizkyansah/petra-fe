@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TablePagination, type TablePageSize } from "@/components/table/TablePagination";
 
 export const chartColors = {
   icp: "#e6a800",
@@ -82,33 +83,53 @@ export function DataTable({
   columns: string[];
   rows: Array<Array<ReactNode>>;
 }) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<TablePageSize>(10);
+  const pageCount = Math.max(1, pageSize === "all" ? 1 : Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const visibleRows = pageSize === "all"
+    ? rows
+    : rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   return (
-    <div className="relative w-full overflow-x-auto">
-      <table className="w-full caption-bottom text-sm">
-        <thead className="[&_tr]:border-b">
-          <tr className="border-b">
-            {columns.map((column) => (
-              <th
-                key={column}
-                className="h-10 bg-muted/50 px-3 text-left align-middle font-semibold uppercase tracking-wide text-foreground"
-              >
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className="border-b transition-colors hover:bg-muted/50">
-              {row.map((cell, cellIndex) => (
-                <td key={cellIndex} className="px-3 py-2.5 align-middle">
-                  {cell}
-                </td>
+    <div className="space-y-3">
+      <div className="relative w-full overflow-x-auto">
+        <table className="w-full caption-bottom text-sm">
+          <thead className="[&_tr]:border-b">
+            <tr className="border-b">
+              {columns.map((column) => (
+                <th
+                  key={column}
+                  className="h-10 bg-muted/50 px-3 text-left align-middle font-semibold uppercase tracking-wide text-foreground"
+                >
+                  {column}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {visibleRows.map((row, rowIndex) => (
+              <tr key={rowIndex} className="border-b transition-colors hover:bg-muted/50">
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex} className="px-3 py-2.5 align-middle">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <TablePagination
+        page={currentPage}
+        pageSize={pageSize}
+        totalItems={rows.length}
+        onPageChange={setPage}
+        onPageSizeChange={(value) => {
+          setPageSize(value);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }

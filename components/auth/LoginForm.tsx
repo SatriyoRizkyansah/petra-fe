@@ -97,7 +97,7 @@ export default function LoginForm() {
           <div className="mb-2 grid size-12 place-items-center rounded-xl bg-secondary text-primary">
             <LogIn size={22} aria-hidden="true" />
           </div>
-          <CardTitle className="text-xl">Masuk ke PETRA</CardTitle>
+          <CardTitle className="text-xl">Masuk ke LATISHA</CardTitle>
           <CardDescription>Gunakan akun LEMIGAS untuk membuka workspace analitik.</CardDescription>
         </CardHeader>
         <CardContent className="p-6 pt-3">

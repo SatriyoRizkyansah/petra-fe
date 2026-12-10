@@ -28,6 +28,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatPrice } from "@/components/icp/api";
+import { TablePagination, type TablePageSize } from "@/components/table/TablePagination";
 
 type Observation = {
   period: string;
@@ -161,14 +162,18 @@ export default function IcpDataManagementPage() {
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [form, setForm] = useState<ObservationForm>(EMPTY_FORM);
   const [editingPeriod, setEditingPeriod] = useState<string | null>(null);
+  const [recordPage, setRecordPage] = useState(1);
+  const [recordPageSize, setRecordPageSize] = useState<TablePageSize>(10);
+  const [importPage, setImportPage] = useState(1);
+  const [importPageSize, setImportPageSize] = useState<TablePageSize>(10);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const [data, batches, variableData] = await Promise.all([
-        api<{ count: number; records: Observation[] }>("data?limit=500"),
-        api<ImportBatch[]>("data/imports?limit=20"),
+        api<{ count: number; records: Observation[] }>("data?limit=2000"),
+        api<ImportBatch[]>("data/imports?limit=2000"),
         api<Variable[]>("data/variables?include_inactive=true"),
       ]);
       setRecords(data.records);
@@ -256,6 +261,8 @@ export default function IcpDataManagementPage() {
       );
       setFile(null);
       setPreview(null);
+      setRecordPage(1);
+      setImportPage(1);
       await loadData();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Gagal menyimpan impor.");
@@ -310,6 +317,7 @@ export default function IcpDataManagementPage() {
             : `Data ${periodLabel(period)} ditambahkan.`
           : "Tidak ada perubahan pada data.",
       );
+      setRecordPage(1);
       resetForm();
       await loadData();
     } catch (reason) {
@@ -322,6 +330,16 @@ export default function IcpDataManagementPage() {
   const latestPeriod = records[0]?.period;
   const activeVariables = variables.filter((variable) => variable.is_active);
   const variableLabels = Object.fromEntries(variables.map((variable) => [variable.key, variable.label]));
+  const recordPageCount = Math.max(1, recordPageSize === "all" ? 1 : Math.ceil(records.length / recordPageSize));
+  const currentRecordPage = Math.min(recordPage, recordPageCount);
+  const visibleRecords = recordPageSize === "all"
+    ? records
+    : records.slice((currentRecordPage - 1) * recordPageSize, currentRecordPage * recordPageSize);
+  const importPageCount = Math.max(1, importPageSize === "all" ? 1 : Math.ceil(imports.length / importPageSize));
+  const currentImportPage = Math.min(importPage, importPageCount);
+  const visibleImports = importPageSize === "all"
+    ? imports
+    : imports.slice((currentImportPage - 1) * importPageSize, currentImportPage * importPageSize);
 
   return (
     <section className="dashboard-page space-y-6">
@@ -350,7 +368,7 @@ export default function IcpDataManagementPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard label="Baris tersimpan" value={totalCount} detail="Satu baris untuk setiap bulan" />
         <SummaryCard label="Periode terbaru" value={latestPeriod ? periodLabel(latestPeriod) : "—"} detail="Berdasarkan data yang tersimpan" />
-        <SummaryCard label="Impor tercatat" value={imports.length} detail="20 aktivitas impor terakhir" />
+        <SummaryCard label="Impor tercatat" value={imports.length} detail="Maksimum 2.000 aktivitas terakhir" />
         <SummaryCard label="Variabel aktif" value={activeVariables.length} detail="Field dibaca dari konfigurasi database" />
       </div>
 
@@ -498,12 +516,14 @@ export default function IcpDataManagementPage() {
       <Card className="border-border/70 shadow-sm">
         <CardHeader>
           <CardTitle>Dataset tersimpan</CardTitle>
-          <p className="text-sm text-muted-foreground">{totalCount > records.length ? `Menampilkan ${records.length} dari ${totalCount} baris, terbaru lebih dulu.` : `${totalCount} baris, terbaru lebih dulu.`}</p>
+          <p className="text-sm text-muted-foreground">{totalCount > records.length ? `Memuat ${records.length} dari ${totalCount} baris, terbaru lebih dulu.` : `${totalCount} baris, terbaru lebih dulu.`}</p>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground"><LoaderCircle className="animate-spin" size={17} /> Memuat data ICP...</div>
           ) : records.length ? (
+            <>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -517,7 +537,7 @@ export default function IcpDataManagementPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {records.map((record) => (
+                {visibleRecords.map((record) => (
                   <TableRow key={record.period}>
                     <TableCell className="whitespace-nowrap font-medium">{periodLabel(record.period)}</TableCell>
                     {activeVariables.map((variable) => (
@@ -539,6 +559,15 @@ export default function IcpDataManagementPage() {
                 ))}
               </TableBody>
             </Table>
+            </div>
+            <TablePagination
+              page={currentRecordPage}
+              pageSize={recordPageSize}
+              totalItems={records.length}
+              onPageChange={setRecordPage}
+              onPageSizeChange={(value) => { setRecordPageSize(value); setRecordPage(1); }}
+            />
+            </>
           ) : (
             <div className="py-10 text-center text-sm text-muted-foreground">Belum ada dataset ICP. Impor Excel atau tambahkan data bulanan.</div>
           )}
@@ -589,10 +618,12 @@ export default function IcpDataManagementPage() {
         <CardHeader><CardTitle>Riwayat impor dan perubahan</CardTitle></CardHeader>
         <CardContent>
           {imports.length ? (
+            <>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader><TableRow><TableHead>Sumber</TableHead><TableHead>Waktu</TableHead><TableHead>Baris</TableHead><TableHead>Baru</TableHead><TableHead>Diperbarui</TableHead><TableHead>Tetap</TableHead></TableRow></TableHeader>
               <TableBody>
-                {imports.map((batch) => (
+                {visibleImports.map((batch) => (
                   <TableRow key={batch.id}>
                     <TableCell className="font-medium">{batch.source_type === "excel" ? batch.file_name : batch.source_type === "bootstrap" ? "Dataset awal" : "Input manual"}</TableCell>
                     <TableCell className="whitespace-nowrap">{dateTimeLabel(batch.created_at)}</TableCell>
@@ -604,6 +635,15 @@ export default function IcpDataManagementPage() {
                 ))}
               </TableBody>
             </Table>
+            </div>
+            <TablePagination
+              page={currentImportPage}
+              pageSize={importPageSize}
+              totalItems={imports.length}
+              onPageChange={setImportPage}
+              onPageSizeChange={(value) => { setImportPageSize(value); setImportPage(1); }}
+            />
+            </>
           ) : (
             <p className="py-6 text-center text-sm text-muted-foreground">Belum ada riwayat impor.</p>
           )}

@@ -63,7 +63,7 @@ function IcpArtwork() {
       <div className="relative flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-lg bg-primary-foreground/10 text-[var(--yellow-400)] ring-1 ring-primary-foreground/10"><Activity size={18} /></span>
-          <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">LEMIGAS · ANALYTICS</p><p className="mt-0.5 text-sm font-semibold">ICP Price Overview</p></div>
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">LATISHA · ANALYTICS</p><p className="mt-0.5 text-sm font-semibold">ICP Price Overview</p></div>
         </div>
         <span className="rounded-full border border-primary-foreground/15 bg-primary-foreground/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground/75">Monthly</span>
       </div>
@@ -130,7 +130,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
     <section className="dashboard-page space-y-6">
       <PageHeader
         title="Dashboard"
-        description={`Selamat datang, ${firstName}. Ringkasan workspace LEMIGAS kamu.`}
+        description={`Selamat datang, ${firstName}. Ringkasan workspace LATISHA kamu.`}
         actions={<Badge variant="outline" className="gap-1.5 bg-background"><ShieldCheck size={14} aria-hidden="true" />Akun terverifikasi</Badge>}
         className="dashboard-page-header"
       />
@@ -140,7 +140,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
         <div className="pointer-events-none absolute -bottom-24 left-1/3 size-64 rounded-full bg-[var(--yellow-400)]/10 blur-3xl" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(260px,.75fr)]">
           <div>
-            <Badge variant="outline" className="gap-1.5 border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground"><Sparkles size={13} aria-hidden="true" />Portal Aplikasi LEMIGAS</Badge>
+            <Badge variant="outline" className="gap-1.5 border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground"><Sparkles size={13} aria-hidden="true" />Portal Aplikasi LATISHA</Badge>
             <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Insight energi,<br className="hidden sm:block" /> terintegrasi dalam satu workspace.</h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-primary-foreground/70 sm:text-base">Jelajahi aplikasi analitik yang membantu tim mengolah data dan menyusun prediksi.</p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -213,7 +213,7 @@ export function ApplicationCatalog() {
     <section className="dashboard-page space-y-6">
       <PageHeader
         title="Aplikasi"
-        description="Pilih modul kerja LEMIGAS. Modul baru akan tersedia secara bertahap."
+        description="Pilih modul kerja LATISHA. Modul baru akan tersedia secara bertahap."
         actions={<Badge variant="outline" className="gap-1.5"><span className="size-1.5 rounded-full bg-emerald-500" />1 aktif · 2 segera hadir</Badge>}
         className="dashboard-page-header"
       />
