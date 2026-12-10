@@ -19,10 +19,7 @@ export async function POST(request: NextRequest) {
     });
     const payload = await upstream.json();
     if (!upstream.ok) {
-      return NextResponse.json(
-        { detail: payload.detail ?? "Login gagal." },
-        { status: upstream.status },
-      );
+      return NextResponse.json({ detail: payload.detail ?? "Login gagal." }, { status: upstream.status });
     }
 
     const response = NextResponse.json({ user: payload.user });
@@ -35,9 +32,6 @@ export async function POST(request: NextRequest) {
     });
     return response;
   } catch {
-    return NextResponse.json(
-      { detail: "Backend tidak dapat dihubungi. Pastikan API Python sedang berjalan." },
-      { status: 502 },
-    );
+    return NextResponse.json({ detail: "Backend tidak dapat dihubungi. Pastikan API Python sedang berjalan." }, { status: 502 });
   }
 }

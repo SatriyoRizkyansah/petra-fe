@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { CheckCircle2, X } from "lucide-react";
 import type { NavigationSection } from "@/lib/navigation";
 import type { AuthUser } from "@/lib/auth-types";
 import DashboardSidebar from "./DashboardSidebar";
@@ -26,8 +27,20 @@ export default function DashboardShell({
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [showLoginSuccess, setShowLoginSuccess] = useState(false);
 
   useEffect(() => setDrawerOpen(false), [pathname]);
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("petra:login-success") !== "1") return;
+      window.sessionStorage.removeItem("petra:login-success");
+      setShowLoginSuccess(true);
+      const timeout = window.setTimeout(() => setShowLoginSuccess(false), 5000);
+      return () => window.clearTimeout(timeout);
+    } catch {
+      return;
+    }
+  }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setDrawerOpen(false);
@@ -44,6 +57,23 @@ export default function DashboardShell({
   return (
     <div className="dashboard-shell">
       <a href="#main" className="dashboard-skip-link">Lewati ke konten utama</a>
+      {showLoginSuccess ? (
+        <div role="status" aria-live="polite" className="fixed right-4 top-4 z-[100] flex w-[min(24rem,calc(100vw-2rem))] items-start gap-3 rounded-xl border border-primary/30 bg-background p-4 shadow-lg">
+          <CheckCircle2 size={19} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-foreground">Login berhasil</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">Selamat datang di dashboard PETRA.</p>
+          </div>
+          <button
+            type="button"
+            className="rounded p-1 text-muted-foreground hover:bg-muted"
+            onClick={() => setShowLoginSuccess(false)}
+            aria-label="Tutup notifikasi"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
       <DashboardTopbar
         appName={appName}
         appDescription={appDescription}

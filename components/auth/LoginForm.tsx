@@ -14,13 +14,6 @@ type LoginToast = {
   message: string;
 };
 
-function waitForMinimumDuration(startedAt: number, minimumMs: number) {
-  const remaining = minimumMs - (Date.now() - startedAt);
-  return remaining > 0
-    ? new Promise<void>((resolve) => window.setTimeout(resolve, remaining))
-    : Promise.resolve();
-}
-
 export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -40,7 +33,6 @@ export default function LoginForm() {
     setError("");
     setToast(null);
     setSubmitting(true);
-    const startedAt = Date.now();
 
     try {
       const response = await fetch("/api/auth/login", {
@@ -52,23 +44,19 @@ export default function LoginForm() {
 
       if (!response.ok) {
         const message = payload.detail ?? "Email atau kata sandi tidak benar.";
-        await waitForMinimumDuration(startedAt, 500);
         setError(message);
         setToast({ kind: "error", title: "Login gagal", message });
         return;
       }
 
-      setToast({
-        kind: "success",
-        title: "Login berhasil",
-        message: "Mengalihkan kamu ke dashboard…",
-      });
-      await waitForMinimumDuration(startedAt, 350);
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 650));
+      try {
+        window.sessionStorage.setItem("petra:login-success", "1");
+      } catch {
+        // Navigation should still continue if browser storage is unavailable.
+      }
       router.replace("/dashboard");
     } catch {
       const message = "Tidak dapat menghubungi layanan login.";
-      await waitForMinimumDuration(startedAt, 500);
       setError(message);
       setToast({ kind: "error", title: "Login gagal", message });
     } finally {
