@@ -36,12 +36,15 @@ export default function DashboardShell({
       if (window.sessionStorage.getItem("petra:login-success") !== "1") return;
       window.sessionStorage.removeItem("petra:login-success");
       setShowLoginSuccess(true);
-      const timeout = window.setTimeout(() => setShowLoginSuccess(false), 5000);
-      return () => window.clearTimeout(timeout);
     } catch {
       return;
     }
   }, []);
+  useEffect(() => {
+    if (!showLoginSuccess) return;
+    const timeout = window.setTimeout(() => setShowLoginSuccess(false), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [showLoginSuccess]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setDrawerOpen(false);
